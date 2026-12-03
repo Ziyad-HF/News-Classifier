@@ -1,97 +1,91 @@
 # News Classifier
 
+Binary classification of news articles as real or fake, using TF-IDF features with Decision Tree and Naive Bayes models.
+
 ## Overview
 
-The News Classifier project aims to distinguish between fake and real news articles using machine learning models. The dataset includes text from news articles along with their subjects and titles. This project involves data preprocessing, feature extraction using TF-IDF, and training various machine learning models to classify the news.
+The project classifies news articles as real or fake from their title, subject and body text. It was built for the GDSC ML Workshop final project, a Kaggle competition ([competition page](https://www.kaggle.com/competitions/gdsc-ml-workshop-final-project)). The workflow has two stages: data cleaning and exploration, then text preprocessing, TF-IDF feature extraction, model training with hyperparameter search, and prediction on the test set.
 
-## Project Structure
+## Key Features
 
-The project consists of two main notebooks:
+- Data cleaning: removal of duplicate and fully empty rows, dropping rows with a missing label, rebuilding missing IDs, and dropping the date column.
+- Text cleaning: non-letter removal, lowercasing, NLTK tokenization and WordNet lemmatization, applied to the text, subject and title fields, which are then concatenated.
+- TF-IDF vectorization limited to 1000 features.
+- Decision Tree and Multinomial Naive Bayes classifiers tuned with `GridSearchCV`.
+- Saved models and test-set predictions in `Results/`.
 
-1. **Preprocessing Notebook**: This notebook handles the data cleaning and preprocessing tasks.
-2. **NLP & Modeling Notebook**: This notebook performs text preprocessing, feature extraction, model training, hyperparameter tuning, and evaluation.
+## Tech Stack
 
-## Requirements
+- Python, Jupyter Notebook
+- pandas, NumPy, matplotlib, seaborn
+- NLTK, TextBlob (imported; its spelling-correction step is commented out in the notebook)
+- scikit-learn, joblib
 
-To run this project, you need the following libraries:
-- pandas
-- numpy
-- matplotlib
-- seaborn
-- re
-- textblob
-- nltk
-- scikit-learn
-- joblib
+## Repository Structure
 
-You can install the required packages using the following command:
+```
+.
+├── preprocessing.ipynb          # data loading, exploration and cleaning
+├── NLP & Modeling.ipynb         # text cleaning, TF-IDF, model training and evaluation
+├── preprocessed_data/
+│   ├── train_cleaned.csv        # cleaned training data
+│   └── test_cleaned.csv         # cleaned test data
+├── Results/
+│   ├── best_model_DT.pkl        # tuned Decision Tree
+│   ├── best_model_NB.pkl        # tuned Naive Bayes
+│   ├── predicted_test_data_DT.csv
+│   └── predicted_test_data_NB.csv
+├── requirements.txt
+└── README.md
+```
+
+## Installation
 
 ```bash
-pip install pandas numpy matplotlib seaborn textblob nltk scikit-learn joblib
+git clone https://github.com/Ziyad-HF/News-Classifier.git
+cd News-Classifier
+pip install -r requirements.txt
+```
+
+The text-cleaning step uses NLTK tokenizer and lemmatizer resources. If they are not already installed:
+
+```bash
+python -m nltk.downloader punkt punkt_tab wordnet
+```
+
+## Usage
+
+1. Place the competition files at `data/train.csv` and `data/test.csv` (the `data/` folder is git-ignored).
+2. Run `preprocessing.ipynb` to clean the data. It writes `preprocessed_data/train_cleaned.csv` and `preprocessed_data/test_cleaned.csv`.
+3. Run `NLP & Modeling.ipynb` to clean the text, build TF-IDF features, run the grid searches, and write the predictions and models to `Results/`.
+
+```bash
+jupyter notebook
 ```
 
 ## Data
 
-The project uses a dataset containing news articles with the following columns:
-- `ID`: Unique identifier for each article
-- `title`: Title of the article
-- `subject`: Subject of the article
-- `text`: Full text of the article
-- `date`: Date the article was published
-- `class`: Class label indicating whether the news is real or fake
-
-## Notebooks
-
-### Preprocessing Notebook
-
-This notebook handles data cleaning and preprocessing:
-
-1. **Importing necessary libraries**
-2. **Loading the data**: Load the train and test datasets.
-3. **Exploring the data**: Display the first few rows, summary statistics, and info about the datasets.
-4. **Preprocessing the data**:
-   - Handling duplicates
-   - Handling missing values
-   - Handling date data
-5. **Saving the preprocessed data**: Save the cleaned train and test datasets.
-
-### NLP & Modeling Notebook
-
-This notebook performs text preprocessing, feature extraction, and model training:
-
-1. **Imports**: Import necessary libraries.
-2. **Text preprocessing**:
-   - Load the cleaned train and test datasets.
-   - Define a text cleaning function that includes tokenization and lemmatization.
-   - Apply the text cleaning function to the datasets.
-   - Combine the cleaned text, subject, and title into a single column.
-3. **TF-IDF Vectorization**: Convert the combined text fields into TF-IDF features.
-4. **Modeling**:
-   - Split the dataset into training and validation sets.
-   - Train and evaluate models using GridSearchCV for hyperparameter tuning:
-     - Decision Tree Classifier
-     - Naive Bayes Classifier
-   - Save the predictions and best models.
+The dataset comes from the Kaggle competition linked above. Each record has an `ID`, `title`, `subject`, `text`, `date` and a binary `class` label (the test set has no label). The raw files are not committed; the cleaned copies used by the modeling notebook are in `preprocessed_data/`. Refer to the competition page for the dataset terms.
 
 ## Results
 
-The best model achieved is the Decision Tree model, which attained an accuracy of 0.99925 on the test data and a perfect accuracy of 1.0 on the training data. This exceptional performance enabled our team, "Attack on Tensors," to secure the first place in the Kaggle competition for this dataset. You can view the competition details [here](https://www.kaggle.com/competitions/gdsc-ml-workshop-final-project).
+| Model | Best hyperparameters | Validation accuracy (20% hold-out) |
+|---|---|---|
+| Decision Tree | criterion `entropy`, max_depth 20, min_samples_leaf 1, min_samples_split 2 | 0.9981 |
+| Naive Bayes | alpha 0.1 | 0.9445 |
 
-## Usage
+The Decision Tree was the best model, with an accuracy of 0.99925 on the test data and 1.0 on the training data. This result placed the team "Attack on Tensors" first in the Kaggle competition.
 
-1. **Preprocess the data**:
-   - Run the Preprocessing Notebook to clean the train and test datasets.
-
-2. **Train and evaluate models**:
-   - Run the NLP & Modeling Notebook to preprocess the text data, perform TF-IDF vectorization, train the models, and save the predictions and best models.
-
-
-## Conclusion
-
-This project provides a comprehensive approach to classifying news articles using machine learning. The preprocessing steps and model training processes are well-documented and can be easily replicated for other similar datasets.
-
-## Contributors
+## Team / Credits
 
 - [Ziyad El-Fayoumy](https://github.com/Ziyad-HF)
 - [Hesham Hatem](https://github.com/Hesham942)
 - [Engy Sherif](https://github.com/EngySherif)
+
+## License
+
+No license file is currently included in this repository.
+
+## Contact
+
+Ziyad ElFayoumy: [LinkedIn](https://www.linkedin.com/in/ziyad-el-fayoumy)
